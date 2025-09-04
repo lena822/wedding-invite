@@ -1,89 +1,36 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Расписка</title>
-  <style>
-    :root { --bg:#faf7f5; --card:#fff; --text:#141414; --muted:#777; --accent:#111; }
-    html,body { margin:0; padding:0; }
-    body {
-      font-family: system-ui, -apple-system, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px;
-    }
-    .card {
-      max-width: 520px;
-      margin: 0 auto;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.08);
-    }
-    h1 { text-align:center; font-weight:600; margin: 8px 0 20px; }
-    label { display:block; font-size:16px; margin: 14px 0 6px; }
-    .req::after { content:" *"; color:#d33; }
-    input[type="text"],
-    input[type="tel"] {
-      width:100%; box-sizing:border-box; font-size:16px;
-      padding:14px 12px; border:1px solid #e3e3e3; border-radius:12px;
-      background:#f7f7f7; outline:none;
-    }
-    input[type="text"]:focus,
-    input[type="tel"]:focus { border-color:#c9c9c9; background:#fff; }
-    .radios { margin-top:8px; }
-    .radios label { display:flex; align-items:flex-start; gap:10px; margin:10px 0; }
-    .note { font-size:13px; color:var(--muted); margin-top:10px; }
-    button[type="submit"]{
-      width:100%; margin-top:18px; padding:14px 16px; font-size:16px; font-weight:600;
-      background:#fff; color:var(--accent); border:2px solid #111; border-radius:14px;
-      cursor:pointer;
-    }
-    button[type="submit"]:active { transform: translateY(1px); }
-  </style>
-</head>
-<body>
-  <div class="card" role="region" aria-label="Форма подтверждения">
-    <h1>Расписка</h1>
+const notice = document.getElementById('notice');
 
-    <!-- Отправка напрямую в ваш e-mail через FormSubmit -->
-    <form action="https://formsubmit.co/Antesiik1819@yandex.ru" method="POST" autocomplete="on">
-      <!-- отключить капчу -->
-      <input type="hidden" name="_captcha" value="false">
-      <!-- тема письма -->
-      <input type="hidden" name="_subject" value="Новая расписка с сайта">
-      <!-- красивый вид письма -->
-      <input type="hidden" name="_template" value="table">
-      <!-- страница благодарности -->
-      <input type="hidden" name="_next" value="https://invieyour.ru/spasibo.html">
-      <!-- антиспам -->
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); // не уходим со страницы
+      notice.className = 'notice';
+      notice.textContent = '';
+      card.classList.remove('sent','error');
 
-      <label class="req" for="fio">ФИО</label>
-      <input id="fio" name="ФИО" type="text" required placeholder="Иванов Иван Иванович">
+      btn.disabled = true;
+      btn.textContent = 'Отправляем…';
 
-      <label class="req" for="phone">Номер телефона</label>
-      <input id="phone" name="Телефон" type="tel" inputmode="tel" required
-             placeholder="+7 912 345-67-89"
-             pattern="^[0-9()+\-\s]{7,}$"
-             title="Введите номер телефона">
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(form)
+        });
 
-      <div class="radios">
-        <label>
-          <input type="radio" name="Статус" value="Обязуюсь своевременно явиться" required>
-          <span>Обязуюсь своевременно явиться к назначенной дате и времени</span>
-        </label>
-        <label>
-          <input type="radio" name="Статус" value="Не смогу явиться" required>
-          <span>Не смогу явиться</span>
-        </label>
-      </div>
-
-      <div class="note">Отправляя форму, вы соглашаетесь с обработкой персональных данных.</div>
-
-      <button type="submit">ОТПРАВИТЬ</button>
-    </form>
-  </div>
+        if (!res.ok) throw new Error('Request failed');
+        // Успех: чистим форму, зелёная рамка и сообщение "спасибо"
+        form.reset();
+        card.classList.add('sent');
+        notice.classList.add('ok');
+        notice.textContent = 'Спасибо! Расписка успешно отправлена.';
+      } catch (err) {
+        card.classList.add('error');
+        notice.classList.add('err');
+        notice.textContent = 'Не удалось отправить. Попробуйте ещё раз или позже.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ОТПРАВИТЬ';
+      }
+    });
+  </script>
 </body>
 </html>
